@@ -1,0 +1,72 @@
+{
+  "login": "Baktiyar88",
+  "name": "Baktiyar",
+  "role": "AI & Backend Engineer",
+  "location": "Astana, Kazakhstan",
+  "avatar": {
+    "crop": { "x": 0.51, "y": 0.47, "size": 0.84 }
+  },
+  "gitlab": { "username": "Baktiyar88", "url": "https://gitlab.com" },
+  "about": [
+    { "message": "feat: AI and backend services in private GitLab repos", "date": "now" },
+    { "message": "ship: claude-code-orchestrator-python, 48 agents", "date": "Apr 2026" },
+    { "message": "ship: togyzqumalaq-digital, AI OCR for scoresheets", "date": "Mar 2026" },
+    { "message": "init: first commit on GitHub", "date": "2024" }
+  ],
+  "stack": [
+    { "name": "Python", "icon": "python" },
+    { "name": "FastAPI", "icon": "fastapi" },
+    { "name": "Django", "icon": "django" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "Redis", "icon": "redis" },
+    { "name": "Celery", "icon": "celery" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Nginx", "icon": "nginx" },
+    { "name": "GitLab CI", "icon": "gitlab" },
+    { "name": "Claude Code", "icon": "claude" },
+    { "name": "Ollama", "icon": "ollama" },
+    { "name": "DeepSeek", "icon": "deepseek" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Go", "icon": "go" }
+  ],
+  "projects": [
+    {
+      "name": "togyzqumalaq-digital",
+      "url": "https://github.com/Baktiyar88/togyzqumalaq-digital",
+      "description": "AI OCR turns togyzqumalaq tournament scoresheets into FEN notation.",
+      "language": "TypeScript",
+      "tags": ["ai-ocr", "llm", "vercel"]
+    },
+    {
+      "name": "claude-code-orchestrator-python",
+      "url": "https://github.com/Baktiyar88/claude-code-orchestrator-python",
+      "description": "48 agents, 54 skills and 27 commands for Claude Code in Python and Django projects.",
+      "language": "Python",
+      "tags": ["claude-code", "agents", "django"]
+    },
+    {
+      "name": "claude-arsenal",
+      "url": "https://github.com/Baktiyar88/claude-arsenal",
+      "description": "A curated list of tools that make Claude Code stronger.",
+      "language": "Markdown",
+      "tags": ["claude-code", "awesome-list"]
+    },
+    {
+      "name": "openweb-assistant",
+      "url": "https://github.com/Baktiyar88/openweb-assistant",
+      "description": "Open WebUI and Ollama in Docker: a local LLM assistant on a GPU.",
+      "language": "JavaScript",
+      "tags": ["ollama", "docker", "llm"]
+    }
+  ],
+  "links": [
+    { "type": "github", "label": "GitHub", "url": "https://github.com/Baktiyar88" },
+    { "type": "gitlab", "label": "GitLab", "url": "https://gitlab.com/Baktiyar88" },
+    { "type": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/baktiyar-zhaksybay-1545a6259/" },
+    { "type": "instagram", "label": "Instagram", "url": "" },
+    { "type": "email", "label": "Email", "url": "" }
+  ],
+  "excludeLanguages": []
+}
