@@ -69,5 +69,6 @@
     { "type": "email", "label": "Email", "url": "" }
   ],
   "excludeLanguages": [],
-  "excludeRepos": ["CognitionChase", "openweb-assistant", "Baktiyar88"]
+  "excludeRepos": ["CognitionChase", "openweb-assistant", "Baktiyar88"],
+  "hideCards": ["languages"]
 }

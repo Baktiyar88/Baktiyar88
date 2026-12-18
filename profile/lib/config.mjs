@@ -9,6 +9,8 @@ const LIMITS = {
   name: 9, role: 32, location: 50, date: 12, label: 12, about: 6, stack: 16, projects: 4, tags: 3, links: 6,
 };
 const LINK_TYPES = ['instagram', 'github', 'gitlab', 'linkedin', 'email'];
+// Cards that hideCards can switch off (the header always stays).
+const HIDEABLE = ['about', 'stack', 'stats', 'languages', 'streak', 'projects', 'links', 'footer'];
 
 /** Optional GitLab account for the activity graph: { username, url }. */
 function gitlabOf(raw, errors) {
@@ -105,11 +107,15 @@ export function normalizeConfig(raw) {
   // Repos with copied third-party code: left out of the languages card.
   const excludeRepos = Array.isArray(raw.excludeRepos) ? raw.excludeRepos.filter(isStr).map((r) => r.trim()) : [];
   const gitlab = gitlabOf(raw.gitlab, errors);
+  const hideCards = Array.isArray(raw.hideCards) ? raw.hideCards : [];
+  for (const c of hideCards) {
+    if (!HIDEABLE.includes(c)) errors.push(`hideCards: "${c}" is not one of ${HIDEABLE.join(', ')}`);
+  }
   if (errors.length) fail(errors);
   return Object.freeze({
     login, name, role, location,
     avatar: { crop: { x: crop.x ?? 0.5, y: crop.y ?? 0.5, size: crop.size ?? 1 } },
-    about, stack, projects, links, excludeLanguages: exclude, excludeRepos, gitlab,
+    about, stack, projects, links, excludeLanguages: exclude, excludeRepos, gitlab, hideCards: [...hideCards],
   });
 }
 

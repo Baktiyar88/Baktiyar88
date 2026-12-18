@@ -12,10 +12,11 @@ const data = sampleData(config, '2026-12-17');
 const portrait = monogramPortrait(config.name);
 const cards = await buildCards({ config, data, portrait });
 
-test('every card exists in light and dark', () => {
+test('every card that is not hidden exists in light and dark', () => {
   const ids = new Set(cards.map((c) => c.id));
+  const hidden = new Set(config.hideCards ?? []);
   for (const id of ['header', 'about', 'stack', 'stats', 'languages', 'streak', 'projects', 'footer']) {
-    assert.ok(ids.has(id), `missing ${id}`);
+    if (!hidden.has(id)) assert.ok(ids.has(id), `missing ${id}`);
   }
   for (const c of cards) {
     assert.ok(c.light && c.dark, `${c.id} needs two themes`);
