@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { parseGitlabCalendar, mergeCalendar } from './lib/gitlab.mjs';
+import { sumLanguages } from './lib/languages.mjs';
 
 const PROFILE = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(PROFILE, 'data');
@@ -82,28 +83,23 @@ const PROFILE_QUERY = `query($login:String!){user(login:$login){
 const REPOS_QUERY = `query($login:String!,$after:String){user(login:$login){
   repositories(first:100,after:$after,ownerAffiliations:OWNER,privacy:PUBLIC,isFork:false){
     pageInfo{hasNextPage endCursor}
-    nodes{stargazerCount languages(first:20,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}`;
+    nodes{name stargazerCount languages(first:20,orderBy:{field:SIZE,direction:DESC}){edges{size node{name color}}}}}}}`;
 
 const COMMITS_QUERY = `query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){
   contributionsCollection(from:$from,to:$to){totalCommitContributions}}}`;
 
-async function reposAndLanguages(token, login) {
+/** Stars of all own repos; languages without the repos in excludeRepos (copied third-party code). */
+async function reposAndLanguages(token, login, excludeRepos) {
   let after = null;
-  let stars = 0;
-  const sizes = new Map();
+  const repos = [];
   for (let page = 0; page < 20; page += 1) {
     const { repositories: r } = await graphql(token, REPOS_QUERY, { login, after });
-    for (const repo of r.nodes) {
-      stars += repo.stargazerCount;
-      for (const { size, node } of repo.languages.edges) {
-        const prev = sizes.get(node.name);
-        sizes.set(node.name, { name: node.name, color: node.color, size: (prev?.size ?? 0) + size });
-      }
-    }
+    repos.push(...r.nodes);
     if (!r.pageInfo.hasNextPage) break;
     after = r.pageInfo.endCursor;
   }
-  return { stars, languages: [...sizes.values()].sort((a, b) => b.size - a.size) };
+  const stars = repos.reduce((s, repo) => s + repo.stargazerCount, 0);
+  return { stars, languages: sumLanguages(repos, excludeRepos) };
 }
 
 /** All-time commits: one query per calendar year since the account was made. */
@@ -119,13 +115,13 @@ async function allCommits(token, login, createdAt) {
   return total;
 }
 
-async function fetchStats(token, login) {
+async function fetchStats(token, login, excludeRepos) {
   const user = await graphql(token, PROFILE_QUERY, { login });
   const calendar = user.contributionsCollection.contributionCalendar;
   const days = calendar.weeks.flatMap((w) => w.contributionDays).map((d) => ({
     date: d.date, count: d.contributionCount, level: LEVELS[d.contributionLevel] ?? 0,
   }));
-  const { stars, languages } = await reposAndLanguages(token, login);
+  const { stars, languages } = await reposAndLanguages(token, login, excludeRepos);
   return {
     fetchedAt: new Date().toISOString(),
     login: user.login,
@@ -153,7 +149,7 @@ async function main() {
     console.log('No GITHUB_TOKEN: skipped GitHub numbers. The cards will show sample data.');
     return;
   }
-  const github = await fetchStats(token, config.login);
+  const github = await fetchStats(token, config.login, config.excludeRepos);
   const data = config.gitlab ? await withGitlab(github, config.gitlab) : github;
   await writeFile(join(DATA_DIR, 'github.json'), `${JSON.stringify(data, null, 2)}\n`);
   console.log(`Saved profile/data/github.json: ${data.calendar.total} contributions, ${data.stats.commits} commits.`);

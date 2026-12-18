@@ -12,20 +12,26 @@ const SHADES = 7;
 const FACE = { x: 30, y: 30, pitch: 9, cell: 7.6 };
 const NAME = { x: 440, y: 64, cols: 53, rows: 7, pitch: 15, cell: 12.4 };
 
+// Squares are animated in groups (rings, columns), never one by one:
+// thousands of separately animated squares make the profile page lag.
+
 function portraitPart(portrait, theme, d) {
   const shades = ramp(theme.levels, SHADES);
   const c = (portrait.grid - 1) / 2;
   const maxDist = Math.hypot(c, c);
-  const rects = portrait.cells.map((cell) => {
+  const rings = new Map();
+  for (const cell of portrait.cells) {
     const v = theme.mode === 'light' ? 1 - cell.v : cell.v;
     const shade = cell.bg ? 0 : 1 + Math.round(v * (SHADES - 2));
-    const delay = 0.15 + (Math.hypot(cell.x - c, cell.y - c) / maxDist) * 1.4;
+    const ring = d.cls(0.15 + (Math.hypot(cell.x - c, cell.y - c) / maxDist) * 1.4);
     const x = FACE.x + cell.x * FACE.pitch;
     const y = FACE.y + cell.y * FACE.pitch;
-    return `<rect class="a pop p${shade} ${d.cls(delay)}" x="${num(x)}" y="${num(y)}" width="${FACE.cell}" height="${FACE.cell}" rx="1.6"/>`;
-  });
+    if (!rings.has(ring)) rings.set(ring, []);
+    rings.get(ring).push(`<rect class="p${shade}" x="${num(x)}" y="${num(y)}" width="${FACE.cell}" height="${FACE.cell}" rx="1.6"/>`);
+  }
+  const body = [...rings].map(([ring, rects]) => `<g class="a fade ${ring}">${rects.join('')}</g>`).join('');
   const css = shades.map((s, i) => `.p${i}{fill:${s}}`).join('');
-  return { body: `<g>${rects.join('')}</g>`, css };
+  return { body, css };
 }
 
 function namePart(config, theme, d) {
@@ -34,25 +40,29 @@ function namePart(config, theme, d) {
   const lit = new Set(text.cells.map(([x, y]) => `${x + offset},${y}`));
   const rnd = seededRandom(`${config.login}:header`);
   const L = theme.levels;
-  const used = new Set();
-  const rects = [];
+  // Bottom layer: a random contribution graph that never moves.
+  // Top layer: the finished name, one fading group per column, left to right.
+  const random = [];
+  const columns = [];
   const clip = [];
+  const cell = (x, y, level) => `<rect class="f${level}" x="${x}" y="${y}" width="${NAME.cell}" height="${NAME.cell}" rx="2.4"/>`;
   for (let col = 0; col < NAME.cols; col += 1) {
+    const finished = [];
     for (let row = 0; row < NAME.rows; row += 1) {
       const start = rnd() < 0.35 ? 0 : 1 + Math.floor(rnd() * 4);
       const end = lit.has(`${col},${row}`) ? 4 : 0;
       const x = num(NAME.x + col * NAME.pitch);
       const y = num(NAME.y + row * NAME.pitch);
-      const anim = start === end ? '' : ` a g${start}${end} ${d.cls(0.2 + col * 0.035)}`;
-      if (start !== end) used.add(`${start}${end}`);
-      rects.push(`<rect class="f${end}${anim}" x="${x}" y="${y}" width="${NAME.cell}" height="${NAME.cell}" rx="2.4"/>`);
+      random.push(cell(x, y, start));
+      finished.push(cell(x, y, end));
       if (end === 4) clip.push(`<rect x="${x}" y="${y}" width="${NAME.cell}" height="${NAME.cell}" rx="2.4"/>`);
     }
+    columns.push(`<g class="a fade ${d.cls(0.6 + col * 0.035)}">${finished.join('')}</g>`);
   }
+  const rects = [...random, ...columns];
   const span = NAME.cols * NAME.pitch + 140;
   const css = [
-    `.f0{fill:${L[0]}}.f4{fill:${L[4]}}`,
-    ...[...used].map(([s, e]) => `.g${s}${e}{animation-name:g${s}${e}}@keyframes g${s}${e}{0%,5%{fill:${L[s]}}8%,88%{fill:${L[e]}}91%,100%{fill:${L[s]}}}`),
+    L.map((c, i) => `.f${i}{fill:${c}}`).join(''),
     '.sweep{animation-name:sweep;opacity:0}',
     `@keyframes sweep{0%,26%{opacity:0;transform:translateX(0)}28%{opacity:1}42%{opacity:1;transform:translateX(${span}px)}44%,100%{opacity:0;transform:translateX(${span}px)}}`,
   ].join('');

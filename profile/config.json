@@ -68,5 +68,6 @@
     { "type": "instagram", "label": "Instagram", "url": "" },
     { "type": "email", "label": "Email", "url": "" }
   ],
-  "excludeLanguages": []
+  "excludeLanguages": [],
+  "excludeRepos": ["CognitionChase", "openweb-assistant", "Baktiyar88"]
 }

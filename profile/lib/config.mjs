@@ -102,12 +102,14 @@ export function normalizeConfig(raw) {
     return { type, label, url: checkUrl(str(l?.url), `links[${i}].url`, errors) };
   });
   const exclude = Array.isArray(raw.excludeLanguages) ? raw.excludeLanguages.filter(isStr) : [];
+  // Repos with copied third-party code: left out of the languages card.
+  const excludeRepos = Array.isArray(raw.excludeRepos) ? raw.excludeRepos.filter(isStr).map((r) => r.trim()) : [];
   const gitlab = gitlabOf(raw.gitlab, errors);
   if (errors.length) fail(errors);
   return Object.freeze({
     login, name, role, location,
     avatar: { crop: { x: crop.x ?? 0.5, y: crop.y ?? 0.5, size: crop.size ?? 1 } },
-    about, stack, projects, links, excludeLanguages: exclude, gitlab,
+    about, stack, projects, links, excludeLanguages: exclude, excludeRepos, gitlab,
   });
 }
 

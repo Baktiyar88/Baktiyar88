@@ -55,18 +55,23 @@ export function build({ data, theme }) {
     const { col, row } = grid.pos(i);
     return { x: num(PAD + col * grid.pitch), y: num(GRAPH_Y + row * grid.pitch), col };
   };
-  const squares = days.map((day, i) => {
+  // One animated group per week column, never one per day: hundreds of
+  // separately animated squares make the profile page lag.
+  const byWeek = (rects) => [...rects.reduce((m, [col, r]) => m.set(col, [...(m.get(col) ?? []), r]), new Map())];
+  const square = (x, y, extra) => `<rect x="${x}" y="${y}" width="${num(grid.cell)}" height="${num(grid.cell)}" rx="2" ${extra}/>`;
+  const squares = byWeek(days.map((day, i) => {
     const { x, y, col } = xy(i);
-    return `<rect class="a pop ${d.cls(0.1 + col * 0.025)}" x="${x}" y="${y}" width="${num(grid.cell)}" height="${num(grid.cell)}" rx="2" fill="${theme.levels[day.level]}"/>`;
-  });
+    return [col, square(x, y, `fill="${theme.levels[day.level]}"`)];
+  })).map(([col, rects]) => `<g class="a fade ${d.cls(0.1 + col * 0.025)}">${rects.join('')}</g>`);
   const lit = [];
   if (s.longest.length > 0) {
     const from = days.findIndex((day) => day.date === s.longest.start);
-    const step = Math.min(0.12, 3.5 / s.longest.length);
-    for (let k = 0; k < s.longest.length; k += 1) {
-      const { x, y } = xy(from + k);
-      lit.push(`<rect class="a pop ${d.cls(1.8 + k * step)}" x="${x}" y="${y}" width="${num(grid.cell)}" height="${num(grid.cell)}" rx="2" fill="${theme.levels[4]}" stroke="${theme.text}" stroke-width="1.2"/>`);
-    }
+    const weeks = byWeek(Array.from({ length: s.longest.length }, (_, k) => {
+      const { x, y, col } = xy(from + k);
+      return [col, square(x, y, `fill="${theme.levels[4]}" stroke="${theme.text}" stroke-width="1.2"`)];
+    }));
+    const step = Math.min(0.5, 3.5 / weeks.length);
+    weeks.forEach(([, rects], k) => lit.push(`<g class="a pop ${d.cls(1.8 + k * step)}">${rects.join('')}</g>`));
   }
   const both = (data.calendar.sources ?? []).includes('GitLab');
   const where = both ? 'GitHub + GitLab' : 'GitHub';
