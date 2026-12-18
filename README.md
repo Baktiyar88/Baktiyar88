@@ -10,7 +10,7 @@
 </p>
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="49%" alt="Stats: 123 commits, 0 PRs, 0 issues, 0 stars, 17 repos, 1,915 GitLab contributions in the last year"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: C# 35%, JavaScript 19%, Svelte 17%, Python 17%, Other 12%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><img src="profile/cards/languages-light.svg" width="49%" alt="Languages: TypeScript 56%, Go 9%, Python 9%, Shell 9%, Other 17%"></picture>
 </p>
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions on GitHub + GitLab: 2,917 in the last year, current streak 1 day, longest streak 19 days"></picture>
