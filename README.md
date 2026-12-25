@@ -9,10 +9,10 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><img src="profile/cards/stack-light.svg" width="100%" alt="Stack: Python, FastAPI, Django, PostgreSQL, Redis, Celery, Docker, Nginx, GitLab CI, Claude Code, Ollama, DeepSeek, TypeScript, JavaScript, Node.js, Go"></picture>
 </p>
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="100%" alt="Stats: 123 commits, 17 repos, 2,402 GitLab contributions in the last year"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><img src="profile/cards/stats-light.svg" width="100%" alt="Stats: 123 commits, 17 repos, 2,468 GitLab contributions in the last year"></picture>
 </p>
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions on GitHub + GitLab: 3,404 in the last year, current streak 4 days, longest streak 19 days"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><img src="profile/cards/streak-light.svg" width="100%" alt="Contributions on GitHub + GitLab: 3,470 in the last year, current streak 5 days, longest streak 19 days"></picture>
 </p>
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><img src="profile/cards/projects-light.svg" width="100%" alt="Projects"></picture>
